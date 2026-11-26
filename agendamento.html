@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+    <head>
+        <meta charset="UTF-8">
+        <title>Agendar horário</title>
+        <link rel="stylesheet" href="style.css" type="text/css">
+        <script src="script.js"></script>
+    </head>
+    <body>
+        <header>
+            <h1>BIBLIOTECA CEEMTI</h1>
+            <hr>
+            <h2>Agendar horário na biblioteca</h2>
+            <hr>
+        </header>
+
+        <form id="formAgendamento">
+            <label for="nome"> Nome: </label>
+            <input type="text" id="nome" name="nome" required>
+            <br><br>
+            <label for="assunto"> Assunto: </label>
+            <input type="text" id="assunto" name="assunto" required>
+            <br><br>
+            <label for="date"> Data: </label>
+            <input type="date" id="date" name="date" required>
+            <br><br>
+            <label for="hora"> Hora: </label>
+            <input type="number" min="8" max="16" id="hora" name="hora" required>
+            <br><br>
+            <hr>
+            <button type="submit">Enviar</button>
+            <button type="button" onclick="window.location.href='index.html'">Inicio</button>
+        </form>
+
+        <p id="mensagem" status="status"></p>
+
+        <h3>Agendamentos:</h3>
+        <ol id="listaAgendamentos"></ol>
+
+        <footer>
+            Projeto Biblioteca CEEMTI <br>
+            Desenvolvido por: Juliana, Ana Carolina e Ana Luiza<br>
+            Turma: 3ªEMI-IPI-02
+        </footer>
+        <script>
+            (function () {
+                var banco = window.BancoBiblioteca;
+                var form = document.getElementById("formAgendamento");
+                var mensagem = document.getElementById("mensagem");
+                var lista = document.getElementById("listaAgendamentos");
+                var campoData = document.getElementById("date");
+
+                campoData.min = banco.hoje();
+
+                function formatarData(texto) {
+                    var partes = texto.split("-");
+                    return partes[2] + "/" + partes[1] + "/" + partes[0];
+                }
+
+                function atualizarLista() {
+                    lista.innerHTML = "";
+                    var agendamentos = banco.listarAgendamentos();
+                    if (agendamentos.length === 0) {
+                        var vazio = document.createElement("li");
+                        vazio.textContent = "Nenhum agendamento ainda.";
+                        lista.appendChild(vazio);
+                        return;
+                    }
+                    agendamentos.forEach(function (a) {
+                        var li = document.createElement("li");
+                        li.appendChild(document.createTextNode(
+                            a.nome + " — " + a.assunto + " — " +
+                            formatarData(a.data) + " às " + a.hora + "h "
+                        ));
+                        var botao = document.createElement("button");
+                        botao.type = "button";
+                        botao.textContent = "Cancelar";
+                        botao.addEventListener("click", function () {
+                            banco.cancelarAgendamento(a.id);
+                            mensagem.textContent = "Agendamento de " + a.nome + " cancelado.";
+                            atualizarLista();
+                        });
+                        li.appendChild(botao);
+                        lista.appendChild(li);
+                    });
+                }
+
+                form.addEventListener("submit", function (evento) {
+                    evento.preventDefault();
+                    try {
+                        var ag = banco.agendarHorario({
+                            nome: document.getElementById("nome").value,
+                            assunto: document.getElementById("assunto").value,
+                            data: campoData.value,
+                            hora: document.getElementById("hora").value
+                        });
+                        mensagem.textContent = "Agendado! " + ag.nome + ", assunto \"" + ag.assunto +
+                            "\", em " + formatarData(ag.data) + " às " + ag.hora + "h.";
+                        form.reset();
+                    } catch (erro) {
+                        mensagem.textContent = erro.message;
+                    }
+                    atualizarLista();
+                });
+
+                atualizarLista();
+            })();
+        </script>
+    </body>
+</html>

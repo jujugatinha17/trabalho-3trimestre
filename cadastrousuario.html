@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+    <head>
+        <meta charset="UTF-8">
+        <title>Cadastro de usuário</title>
+        <link rel="stylesheet" href="style.css" type="text/css">
+        <script src="script.js"></script>
+    </head>
+    <body>
+        <header>
+            <h1>BIBLIOTECA CEEMTI</h1>
+            <hr>
+            <h2>Cadastro de usuário</h2>
+            <hr>
+        </header>
+
+        <form id="formCadastro">
+            <label for="Nome"> Nome: </label>
+            <input type="text" id="Nome" name="Nome" required>
+            <br><br>
+            <label for="Turma"> Turma: </label>
+            <input type="text" id="Turma" name="Turma" required>
+            <br><br>
+            <label for="email"> E-mail: </label>
+            <input type="email" id="email" name="email" required>
+            <br><br>
+            <label for="Senha"> Senha: </label>
+            <input type="password" id="Senha" name="Senha" required>
+            <br><br>
+            <hr>
+            <button type="submit">Cadastrar</button>
+            <button type="button" onclick="window.location.href='index.html'">Inicio</button>
+            
+        </form>
+
+        <p id="mensagem" status="status"></p>
+
+        <footer>
+            Projeto Biblioteca CEEMTI <br>
+            Desenvolvido por: Juliana, Ana Carolina e Ana Luiza<br>
+            Turma: 3ªEMI-IPI-02
+        </footer>
+
+        <script>
+            (function () {
+                var form = document.getElementById("formCadastro");
+                var mensagem = document.getElementById("mensagem");
+                var botao = form.querySelector("button[type='submit']");
+
+                form.addEventListener("submit", async function (evento) {
+                    evento.preventDefault();
+                    botao.disabled = true;
+                    try {
+                        var usuario = await window.BancoBiblioteca.cadastrarUsuario({
+                            nome: document.getElementById("Nome").value,
+                            turma: document.getElementById("Turma").value,
+                            email: document.getElementById("email").value,
+                            senha: document.getElementById("Senha").value
+                        });
+                        mensagem.textContent = "Cadastro realizado, " + usuario.nome + " Voltando para a tela inicial...";
+                        setTimeout(function () {
+                            window.location.href = "index.html";
+                        }, 1500);
+                    } catch (erro) {
+                        mensagem.textContent = erro.message;
+                        botao.disabled = false;
+                    }
+                });
+            })();
+        </script>
+    </body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+    <head>
+        <meta charset="UTF-8">
+        <title>Reserva de vagas</title>
+        <link rel="stylesheet" href="style.css" type="text/css">
+        <script src="script.js"></script>
+    </head>
+    <body>
+        <header>
+            <h1>BIBLIOTECA CEEMTI</h1>
+            <hr>
+            <h2>Reserva de vagas - horário de almoço</h2>
+            <hr>
+        </header>
+
+        <div id="statusVagas">
+            Vagas preenchidas: <span id="contador">0</span> de <span id="limite">40</span><br>
+            Vagas restantes: <span id="restantes">40</span>
+        </div>
+        <br><br>
+
+        <form id="formReserva">
+            <label for="nome"> Nome: </label>
+            <input type="text" id="nome" name="nome" required>
+            <br><br>
+            <hr>
+            <button type="submit">Reservar</button>
+            <button type="button" onclick="window.location.href='index.html'">Inicio</button>
+        </form>
+
+        <p id="mensagem" status="status"></p>
+
+        <h3>Reservas de hoje:</h3>
+        <ol id="listabiblioteca"></ol>
+
+        <footer>
+            Projeto Biblioteca CEEMTI <br>
+            Desenvolvido por: Juliana, Ana Carolina e Ana Luiza<br>
+            Turma: 3ªEMI-IPI-02
+        </footer>
+
+        <script>
+            (function () {
+                var banco = window.BancoBiblioteca;
+                var form = document.getElementById("formReserva");
+                var campoNome = document.getElementById("nome");
+                var mensagem = document.getElementById("mensagem");
+                var lista = document.getElementById("listabiblioteca");
+
+                function atualizarTela() {
+                    document.getElementById("contador").textContent = banco.vagasPreenchidas();
+                    document.getElementById("limite").textContent = banco.LIMITE_VAGAS;
+                    document.getElementById("restantes").textContent = banco.vagasRestantes();
+
+                    lista.innerHTML = "";
+                    var reservas = banco.listarReservas();
+                    if (reservas.length === 0) {
+                        var vazio = document.createElement("li");
+                        vazio.textContent = "Nenhuma reserva ainda.";
+                        lista.appendChild(vazio);
+                        return;
+                    }
+                    reservas.forEach(function (r) {
+                        var li = document.createElement("li");
+                        li.appendChild(document.createTextNode(r.nome + " "));
+                        var botao = document.createElement("button");
+                        botao.type = "button";
+                        botao.textContent = "Cancelar";
+                        botao.addEventListener("click", function () {
+                            banco.cancelarReserva(r.id);
+                            mensagem.textContent = "Reserva de " + r.nome + " cancelada.";
+                            atualizarTela();
+                        });
+                        li.appendChild(botao);
+                        lista.appendChild(li);
+                    });
+                }
+
+                form.addEventListener("submit", function (evento) {
+                    evento.preventDefault();
+                    try {
+                        var reserva = banco.reservarVaga(campoNome.value);
+                        mensagem.textContent = "Vaga reservada para " + reserva.nome + "!";
+                        form.reset();
+                    } catch (erro) {
+                        mensagem.textContent = erro.message;
+                    }
+                    atualizarTela();
+                });
+
+                atualizarTela();
+            })();
+        </script>
+    </body>
+</html>
